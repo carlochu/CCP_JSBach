@@ -1,0 +1,80 @@
+#!/bin/bash
+
+######################################################################
+###  Configurar Guardar
+######################################################################
+
+fnc_wan_config_guardar_dhcp() {
+	echo fnc_wan_config_guardar_dhcp
+	
+	MSG="Error: Opcion desconocida falta nombre de interfaz"
+	
+	#Comprobamos minimo un argumento
+	if [ $# -lt 1 ]; then
+		echo "$MSG"
+		exit 1
+	fi
+	
+	WAN_INT=$1
+	shift
+	
+	(
+		echo "WAN_MODE=dhcp"
+		echo "WAN_INT=$WAN_INT"
+	) > "$DIR_WAN/wan.conf"
+	
+}
+
+fnc_wan_config_guardar_manual() {
+	echo fnc_wan_config_guardar_manual
+	
+	MSG="Error: Opcion desconocida falta interfaz, ip/mascara, gateway y/o dns"
+	
+	#Comprobamos minimo un argumento
+	if [ $# -lt 4 ]; then
+		echo "$MSG"
+		exit 1
+	fi
+	
+	WAN_INT=$1
+	WAN_IP_MASC=$2
+	WAN_GATEWAY=$3
+	WAN_DNS=$4
+	
+	(
+		echo "WAN_MODE=manual"
+		echo "WAN_INT=$WAN_INT"
+		echo "WAN_IP_MASC=$WAN_IP_MASC"
+		echo "WAN_GATEWAY=$WAN_GATEWAY"
+		echo "WAN_DNS=$WAN_DNS"
+	) > "$DIR_WAN/wan.conf"
+}
+
+######################################################################
+###  Configurar Mostrar
+######################################################################
+
+fnc_wan_config_mostrar_parametros() {
+	echo fnc_wan_config_mostrar_parametros
+	
+	echo "$WAN_MODE $WAN_INT $WAN_IP_MASC $WAN_GATEWAY $WAN_DNS"
+}
+
+fnc_wan_config_mostrar_interfaces() {
+	echo fnc_wan_config_mostrar_interfaces
+	
+	for iface in /sys/class/net/*; do
+    		iface=$(basename "$iface")
+    		[[ "$iface" == "lo" ]] && continue
+		if [[ -d "/sys/class/net/$iface" ]] && \
+			[[ -f "/sys/class/net/$iface/type" ]] && \
+			[[ "$(cat "/sys/class/net/$iface/type")" -eq 1 ]]; then
+			[[ -d "$iface_path/wireless" || -d "$iface_path/phy80211" ]] && continue
+        	if ip link show "$iface" | grep -q "BROADCAST"; then
+            		echo "$iface"
+        		fi
+    		fi
+	done
+}
+
+

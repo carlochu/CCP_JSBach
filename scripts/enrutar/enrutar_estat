@@ -1,0 +1,27 @@
+#!/bin/bash
+
+######################################################################
+###  Estat
+######################################################################
+fnc_enrutar_estat() {
+    ACTIVAT="Activat"
+    DESACTIVAT="Desactivat"
+        
+    if [ "$(cat /proc/sys/net/ipv4/ip_forward)" -eq 0 ]; then
+        echo "$DESACTIVAT"
+        echo "IP Forwarding no està activat"
+    elif ! ip addr show enp5s0f1 | grep -q "10.0.1.1/24"; then
+        echo "$DESACTIVAT"
+        echo "La IP 10.0.1.1/24 no està assignada a enp5s0f1"
+    elif ! ip link show enp5s0f1 | grep -q "state UP"; then
+        echo "$DESACTIVAT"
+        echo "La interfície enp5s0f1 no està aixecada"
+    elif ! iptables -t nat -C POSTROUTING -o enp6s0 -j MASQUERADE &>/dev/null; then
+        # El parámetro -C en iptables comprueba si la regla existe
+        echo "$DESACTIVAT"
+        echo "La regla NAT (MASQUERADE) no està configurada a enp6s0"
+    else
+        echo "$ACTIVAT"
+        echo "L'enrutament està funcionant correctament"
+    fi
+}

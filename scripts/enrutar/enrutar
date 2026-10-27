@@ -1,0 +1,42 @@
+#!/bin/bash
+
+# Obtenemos la ruta absoluta donde está este script dinámicamente
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+DIR_ENRUTAR="$SCRIPT_DIR"
+
+######################################################################
+###  MAIN
+######################################################################
+
+# Hemos quitado "configurar" de las opciones disponibles
+MSG="Error: opcio desconeguda falta [ iniciar | aturar | estat ]"
+
+# Comprovem que hi hagi almenys un argument
+if [ $# -lt 1 ]; then
+    echo "$MSG"
+    exit 1
+fi
+
+OPCIO_1=$1
+shift
+
+case "$OPCIO_1" in
+iniciar)
+    # Cargamos el archivo secundario y ejecutamos su función
+    source "$DIR_ENRUTAR/enrutar_iniciar_aturar"
+    fnc_enrutar_iniciar $@
+    ;;
+aturar)
+    # Cargamos el archivo secundario y ejecutamos su función
+    source "$DIR_ENRUTAR/enrutar_iniciar_aturar"
+    fnc_enrutar_aturar $@
+    ;;
+estat)
+    # Cargamos el archivo secundario y ejecutamos su función
+    source "$DIR_ENRUTAR/enrutar_estat"
+    fnc_enrutar_estat $@
+    ;;
+*)
+    echo "$MSG"
+    ;;
+esac
